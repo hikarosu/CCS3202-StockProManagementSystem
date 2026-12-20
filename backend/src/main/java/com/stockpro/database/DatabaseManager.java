@@ -73,8 +73,8 @@ public class DatabaseManager {
                        PRODUCT_NAME, TYPE, QUANTITY,
                        TRANSACTION_DATE
                 FROM STOCK_TRANSACTIONS
-                ORDER BY TRANSACTION_DATE DESC,
-                         TRANSACTION_ID DESC
+                ORDER BY TRANSACTION_DATE ASC,
+                         TRANSACTION_ID ASC
                 """;
 
         try (Connection connection =
