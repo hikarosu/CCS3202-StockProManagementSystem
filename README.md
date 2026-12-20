@@ -1,76 +1,132 @@
-# StockPro - Inventory and Warehouse Management System
+# StockPro — Inventory and Warehouse Management System
 
-React + TypeScript + Vite + Tailwind CSS frontend for StockPro Sdn. Bhd. It runs on mock data by default and is prepared for a Java Spring Boot REST API (Oracle DB / JDBC behind it). No backend code or database credentials live in this project.
+StockPro is a web-based inventory management system for StockPro Sdn. Bhd., developed as a group project for CCS3202 Data Structures and Algorithms.
 
-## Installation
+The system is designed to manage product information, track incoming and outgoing stock, identify low-stock products and maintain a history of stock movements.
 
-Requires Node.js 20+ and pnpm.
+## Main features
 
-```bash
-pnpm install
-cp .env.example .env   # optional; defaults to mock mode
+- Inventory dashboard with stock summaries and recent movements
+- Add, view, edit and search products
+- Record Stock In and Stock Out
+- Identify low-stock and out-of-stock products
+- View and filter transaction history
+
+## Development status
+
+The React frontend is available in mock-data mode. The Spring Boot project structure and initial JDBC classes have been prepared. The Java inventory algorithms, REST endpoints, Oracle schema and full system integration are still under development.
+
+## Technologies
+
+| Component | Technology |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS |
+| Backend | Java 21, Spring Boot 4.2.1 |
+| Build tools | pnpm, Maven Wrapper |
+| Communication | REST API (HTTP and JSON) |
+| Data structures | HashMap, ArrayList |
+| Database | Oracle Database |
+| Database connectivity | JDBC |
+| Version control | Git and GitHub |
+
+## System architecture
+
+```text
+React frontend
+      |
+      | REST API (HTTP / JSON)
+      v
+Spring Boot backend
+      |
+      | InventoryManager
+      | HashMap + ArrayList
+      v
+JDBC database layer
+      |
+      v
+Oracle Database
 ```
 
-## Development server
+The planned backend loads products into a HashMap using product codes as keys and stock transactions into an ArrayList. Oracle Database provides permanent storage. Read operations use the in-memory structures, while write operations must be validated and persisted successfully before the corresponding in-memory state is updated.
+
+## Repository structure
+
+```text
+CCS3202-StockProManagementSystem/
+├── backend/
+│   ├── .mvn/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/com/stockpro/
+│   │   │   └── resources/
+│   │   └── test/
+│   ├── mvnw
+│   ├── mvnw.cmd
+│   ├── pom.xml
+│   └── README.md
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── data/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── types/
+│   │   └── utils/
+│   ├── package.json
+│   ├── pnpm-lock.yaml
+│   └── vite.config.ts
+├── .gitignore
+└── README.md
+```
+
+## Run the frontend
+
+Use Node.js 22 (preferably 22.12 or later) and pnpm. From the repository root:
 
 ```bash
+cd frontend
+pnpm install
 pnpm dev
 ```
 
-## Build and checks
+Open http://localhost:8443 in a browser. The frontend uses mock data by default and does not require the Java backend or Oracle Database to demonstrate its interface.
+
+To configure the frontend, create a local `frontend/.env` file:
+
+```dotenv
+VITE_API_MODE=mock
+VITE_API_BASE_URL=http://localhost:8080
+```
+
+The repository's environment template should be named `.env.example` (including the leading dot). Copy it to `.env` when needed. Use `VITE_API_MODE=real` only after the backend API is ready. Restart Vite after changing the configuration. Mock data is stored in browser localStorage; clear the `stockpro.*` keys to reset the sample data.
+
+Optional checks, from the frontend directory:
 
 ```bash
-pnpm build                # production build into dist/
-pnpm preview              # serve the production build
-npx tsc --noEmit          # TypeScript check
+pnpm exec tsc --noEmit
+pnpm build
 ```
 
-## Configuration
+## Run the backend
 
-| Variable            | Default                 | Meaning                                      |
-| ------------------- | ----------------------- | -------------------------------------------- |
-| `VITE_API_MODE`     | `mock`                  | `mock` = localStorage data, `real` = REST API |
-| `VITE_API_BASE_URL` | `http://localhost:8080` | Base URL of the Spring Boot API              |
+Java 21 and the included Maven Wrapper are required. See the [backend README](backend/README.md) for setup, planned database configuration and the API contract.
 
-Restart the dev server after changing `.env`. In mock mode, clear the `stockpro.*` localStorage keys to reset sample data.
+The backend is not yet runnable end to end because several Java classes remain placeholders. The planned API base URL is http://localhost:8080.
 
-## Project structure
+## Group responsibilities
 
-```text
-src/
-  components/   Sidebar, Header, ProductTable, StatusBadge, modals, StockMovementForm, shared ui
-  context/      InventoryContext - single shared inventory/transaction state (talks only to the API service)
-  layouts/      MainLayout
-  pages/        Dashboard, Products, StockIn, StockOut, LowStock, TransactionHistory
-  services/     api.ts - the only module that fetches or persists data
-  types/        inventory.ts - Product, StockTransaction, StockMovementRequest, status helpers
-  utils/        validation.ts - whole-number and Java int range validation
-  data/         mockData.ts - sample products and transactions
-```
+| Member | Responsibility |
+| --- | --- |
+| Megat | Project coordination, React frontend and documentation |
+| Amirrul | Inventory logic, data structures and Java models |
+| Ayman | Spring Boot, REST API and frontend-backend integration |
+| Ahza | Oracle Database design, SQL and JDBC connectivity |
 
-## API integration guide
+## Collaboration
 
-All data access goes through `src/services/api.ts`. In real mode every call uses `fetch` against `VITE_API_BASE_URL`, errors are shown to the user, and there is **no silent fallback to mock data**. The backend is the source of truth for quantities, validation and transaction creation; the frontend reloads products and transactions after each successful write.
+Work on separate branches, review changes through pull requests and merge approved changes into `main`. Pull the latest changes before starting new work.
 
-| Method | Endpoint                                   | Used for                                               |
-| ------ | ------------------------------------------ | ------------------------------------------------------ |
-| GET    | `/api/products`                            | Product list                                           |
-| GET    | `/api/products/{productCode}`              | Product Management "Exact product code" search         |
-| GET    | `/api/products/search?description={text}`  | Product Management "Description" search                |
-| POST   | `/api/products`                            | Add product (body: `Product`)                          |
-| PUT    | `/api/products/{productCode}`              | Edit name, description, minimum level                  |
-| POST   | `/api/stock/in`                            | Body `StockMovementRequest`, returns `StockTransaction` |
-| POST   | `/api/stock/out`                           | Body `StockMovementRequest`, returns `StockTransaction` |
-| GET    | `/api/products/low-stock`                  | Low-stock products (also implemented in the service)   |
-| GET    | `/api/transactions`                        | Stock movement history                                 |
-
-Notes for the Java side:
-
-- JSON uses camelCase matching the TypeScript interfaces. `transactionDate` is an ISO-8601 string.
-- Errors should return a non-2xx status with `{ "message": "..." }`; the message is displayed. Return 404 for an unknown product code so the exact-code search shows "no results".
-- Allow CORS from the Vite origin (e.g. `http://localhost:5173`).
-- Quantities are validated in the UI to 0 - 2,147,483,647 (Java `int`); the backend should enforce this too.
-- Low stock means `quantity == 0` or `quantity < minStockLevel`; shortage is `max(0, minStockLevel - quantity)`.
-- Historical transactions keep the product name recorded at the time and are never edited when a product is renamed.
-- The sidebar shows API status from real request outcomes (checking / reachable / unreachable), not just from the mode setting.
-- If a stock operation succeeds but the follow-up refresh fails, the UI warns the user, blocks further stock submissions, and offers "Refresh data" without re-sending the operation.
+Keep real database credentials and local configuration out of Git. Commit only example configuration containing placeholders.
