@@ -1,0 +1,43 @@
+
+# Frontend
+node_modules/
+dist/
+build/
+.cache/
+.vite/
+vite.config.*.timestamp-*
+*.tsbuildinfo
+
+# Backend (Java and Maven)
+target/
+*.class
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*-debug.log*
+logs/
+*.log
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+.claude-replay.*
+.tmp-*
+
+# Development tools
+/frontend/.figma/design-context/
+/frontend/.plugins/
+/frontend/.opencode-skills/
+/.plugins/
+/.opencode-skills/
